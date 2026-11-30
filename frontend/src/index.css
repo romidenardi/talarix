@@ -145,6 +145,13 @@ a {
   color: rgba(255, 255, 255, 0.45);
 }
 
+/* Enlace de Ayuda: al final del menú, separado del resto */
+.sidebar-nav a.sidebar-help {
+  margin-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-top: 12px;
+}
+
 .sidebar-logout {
   margin: 16px 20px 0;
   background: transparent;

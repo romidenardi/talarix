@@ -68,9 +68,9 @@ const Layout = () => {
     return <Navigate to="/exportar" replace />;
   }
 
-  // El mozo solo usa Mesas
+  // El mozo solo usa Mesas (y la Ayuda)
   const isWaiter = role === 'mozo';
-  if (isWaiter && !location.pathname.startsWith('/mesas')) {
+  if (isWaiter && !location.pathname.startsWith('/mesas') && location.pathname !== '/ayuda') {
     return <Navigate to="/mesas" replace />;
   }
 
@@ -155,7 +155,12 @@ const Layout = () => {
             {isClosing ? (
               <NavLink to="/exportar">Exportar mis datos</NavLink>
             ) : isWaiter ? (
-              <NavLink to="/mesas">Mesas</NavLink>
+              <>
+                <NavLink to="/mesas">Mesas</NavLink>
+                <NavLink to="/ayuda" className="sidebar-help">
+                  Ayuda
+                </NavLink>
+              </>
             ) : (
               <>
                 <NavLink to="/" end>
@@ -175,6 +180,9 @@ const Layout = () => {
                       </div>
                     ),
                 )}
+                <NavLink to="/ayuda" className="sidebar-help">
+                  Ayuda
+                </NavLink>
               </>
             )}
           </nav>

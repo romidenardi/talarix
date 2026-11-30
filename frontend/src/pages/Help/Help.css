@@ -1,0 +1,111 @@
+.help-page {
+  max-width: 820px;
+}
+
+.help-page .list-search {
+  margin: 16px 0;
+}
+
+/* Índice de temas: un chip por sección */
+.help-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.help-index a {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.help-index a:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.help-section {
+  margin-top: 28px;
+  scroll-margin-top: 16px;
+}
+
+.help-section h2 {
+  font-size: 1.1rem;
+  margin: 0 0 10px;
+}
+
+/* Cada pregunta es un desplegable */
+.help-item {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  scroll-margin-top: 16px;
+}
+
+.help-item summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 12px 40px 12px 14px;
+  position: relative;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.help-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.help-item summary::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--color-text-muted);
+  border-bottom: 2px solid var(--color-text-muted);
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.help-item[open] summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+
+.help-item summary:hover {
+  color: var(--color-accent);
+}
+
+.help-answer {
+  padding: 0 14px 12px;
+  line-height: 1.55;
+}
+
+.help-answer p {
+  margin: 0;
+}
+
+.help-table td,
+.help-table th {
+  font-size: 0.85rem;
+}
+
+.help-empty {
+  color: var(--color-text-muted);
+  margin-top: 24px;
+}
+
+.help-contact {
+  margin: 32px 0 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-accent);
+  line-height: 1.55;
+}
