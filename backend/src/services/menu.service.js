@@ -73,7 +73,7 @@ export const listMenu = async (businessId) => {
   };
 };
 
-const menuProductFields = (kind) => ({
+export const menuProductFields = (kind) => ({
   menuKind: kind,
   trackStock: false,
   unitType: 'unit',

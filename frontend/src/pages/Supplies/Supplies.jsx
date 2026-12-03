@@ -281,7 +281,11 @@ const Supplies = () => {
                 {stockPanelId === supply.id && (
                   <tr>
                     <td colSpan={6} className="edit-cell">
-                      <StockMovementPanel product={supply} onStockChange={reload} />
+                      <StockMovementPanel
+                        product={supply}
+                        onStockChange={reload}
+                        onClose={() => setStockPanelId(null)}
+                      />
                     </td>
                   </tr>
                 )}

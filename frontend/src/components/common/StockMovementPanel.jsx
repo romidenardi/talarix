@@ -10,7 +10,8 @@ import { RequiredMark, RequiredLegend } from './Required.jsx';
 
 const MOVEMENT_TYPES = { in: 'Ingreso', out: 'Egreso', adjustment: 'Ajuste' };
 
-const StockMovementPanel = ({ product, onStockChange }) => {
+// onClose (opcional): muestra el botón Cerrar al lado de Registrar
+const StockMovementPanel = ({ product, onStockChange, onClose }) => {
   const [movements, setMovements] = useState([]);
   const [loading, setLoading] = useState(true);
   const msg = useMessage();
@@ -94,6 +95,11 @@ const StockMovementPanel = ({ product, onStockChange }) => {
         </div>
 
         <button type="submit">Registrar</button>
+        {onClose && (
+          <button type="button" onClick={onClose}>
+            Cerrar
+          </button>
+        )}
         <FormMessage message={msg.at()} onClose={msg.clear} />
         <RequiredLegend />
       </form>

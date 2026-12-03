@@ -445,6 +445,12 @@ tbody td:last-child {
   align-items: center;
 }
 
+/* Una celda de edición ocupa toda la fila (colSpan) y tiene que seguir siendo una celda de tabla:
+   como flex pierde el colSpan y queda del ancho de la primera columna */
+tbody td.edit-cell:last-child {
+  display: table-cell;
+}
+
 /* columnas numéricas: precio, stock, códigos */
 td:nth-child(1),
 .stock-panel td:nth-child(3) {

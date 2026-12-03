@@ -52,9 +52,9 @@ export default function VariantsPanel({ parent, variants, onChanged, onClose }) 
 
   const save = async (e) => {
     e.preventDefault();
-    if (!form.internalCode.trim()) return msg.error('El código interno es obligatorio', editingId);
-    if (form.values.some((v) => !v.trim())) return msg.error('Completá el valor de cada atributo', editingId);
-    if (!form.inherit && !(Number(form.price) >= 0)) return msg.error('El precio no es válido', editingId);
+    if (!form.internalCode.trim()) return msg.error('El código interno es obligatorio.', editingId);
+    if (form.values.some((v) => !v.trim())) return msg.error('Completá el valor de cada atributo.', editingId);
+    if (!form.inherit && !(Number(form.price) >= 0)) return msg.error('El precio no es válido.', editingId);
     setSaving(true);
     try {
       await productsApi.updateProduct(editingId, {
@@ -70,7 +70,7 @@ export default function VariantsPanel({ parent, variants, onChanged, onClose }) 
       await onChanged();
       msg.success('Variante guardada', savedId);
     } catch (err) {
-      msg.error(serverMessage(err, 'No se pudo guardar la variante'), editingId);
+      msg.error(serverMessage(err, 'No se pudo guardar la variante.'), editingId);
     } finally {
       setSaving(false);
     }
@@ -91,7 +91,7 @@ export default function VariantsPanel({ parent, variants, onChanged, onClose }) 
       await onChanged();
       msg.success('Variante eliminada', 'variants');
     } catch (err) {
-      msg.error(serverMessage(err, 'No se pudo eliminar la variante'), variant.id);
+      msg.error(serverMessage(err, 'No se pudo eliminar la variante.'), variant.id);
     }
   };
 
@@ -109,9 +109,9 @@ export default function VariantsPanel({ parent, variants, onChanged, onClose }) 
 
   const add = async (e) => {
     e.preventDefault();
-    if (!toAdd.length) return msg.error('Esas combinaciones ya existen', 'add');
+    if (!toAdd.length) return msg.error('Esas combinaciones ya existen.', 'add');
     if (variants.length + toAdd.length > MAX_VARIANTS) {
-      return msg.error(`Un producto puede tener hasta ${MAX_VARIANTS} variantes`, 'add');
+      return msg.error(`Un producto puede tener hasta ${MAX_VARIANTS} variantes.`, 'add');
     }
     setSaving(true);
     try {
@@ -121,9 +121,9 @@ export default function VariantsPanel({ parent, variants, onChanged, onClose }) 
       );
       setNewValues(attributes.map(() => ''));
       await onChanged();
-      msg.success(`${toAdd.length === 1 ? 'Se agregó 1 variante' : `Se agregaron ${toAdd.length} variantes`}`, 'add');
+      msg.success(`${toAdd.length === 1 ? 'Se agregó 1 variante.' : `Se agregaron ${toAdd.length} variantes.`}`, 'add');
     } catch (err) {
-      msg.error(serverMessage(err, 'No se pudieron agregar las variantes'), 'add');
+      msg.error(serverMessage(err, 'No se pudieron agregar las variantes.'), 'add');
     } finally {
       setSaving(false);
     }
@@ -295,7 +295,11 @@ export default function VariantsPanel({ parent, variants, onChanged, onClose }) 
                 {stockId === variant.id && (
                   <tr>
                     <td colSpan={columns} className="edit-cell">
-                      <StockMovementPanel product={variant} onStockChange={onChanged} />
+                      <StockMovementPanel
+                        product={variant}
+                        onStockChange={onChanged}
+                        onClose={() => setStockId(null)}
+                      />
                     </td>
                   </tr>
                 )}
@@ -312,7 +316,7 @@ export default function VariantsPanel({ parent, variants, onChanged, onClose }) 
             <label htmlFor={`add-${parent.id}-v${i}`}>{name}</label>
             <input
               id={`add-${parent.id}-v${i}`}
-              placeholder={`Vacío = los ${name.toLowerCase()} que ya tiene`}
+              placeholder="Vacío = los que ya tiene"
               value={newValues[i]}
               onChange={(e) => setNewValues(newValues.map((v, j) => (j === i ? e.target.value : v)))}
             />

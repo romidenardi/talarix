@@ -792,7 +792,11 @@ const Products = () => {
                   {stockPanelId === product.id && (
                     <tr>
                       <td colSpan={8} className="edit-cell">
-                        <StockMovementPanel product={product} onStockChange={reload} />
+                        <StockMovementPanel
+                          product={product}
+                          onStockChange={reload}
+                          onClose={() => setStockPanelId(null)}
+                        />
                       </td>
                     </tr>
                   )}

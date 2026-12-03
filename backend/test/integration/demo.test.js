@@ -65,4 +65,35 @@ describe('Cuenta demo', () => {
     const allPurchaseIds = new Set((await models.Purchase.findAll({ attributes: ['id'] })).map((p) => p.id));
     assert.ok(expenses.every((e) => allPurchaseIds.has(e.purchaseId)));
   });
+
+  it('sin el módulo de mesas no carga mesas ni menú', async () => {
+    await resetDemoBusiness(demo.business.id);
+    const businessId = demo.business.id;
+    assert.equal(await models.DiningTable.count({ where: { businessId } }), 0);
+    assert.equal(await models.Product.count({ where: { businessId, menuKind: ['dish', 'extra'] } }), 0);
+  });
+
+  it('con el módulo de mesas carga mesas, platos y adicionales, y reiniciarla no los duplica', async () => {
+    const businessId = demo.business.id;
+    await models.Business.update({ tablesEnabled: true }, { where: { id: businessId } });
+    try {
+      for (let i = 0; i < 2; i++) {
+        await resetDemoBusiness(businessId);
+        assert.equal(await models.DiningTable.count({ where: { businessId } }), 8);
+        const dishes = await models.Product.findAll({ where: { businessId, menuKind: 'dish' } });
+        const extras = await models.Product.findAll({ where: { businessId, menuKind: 'extra' } });
+        assert.equal(dishes.length, 9);
+        assert.equal(extras.length, 6);
+        // Sin stock y con categoría, como los que se cargan desde Mesas → Menú
+        assert.ok([...dishes, ...extras].every((p) => p.trackStock === false));
+        assert.ok(dishes.every((d) => d.categoryId));
+        const links = await models.MenuItemExtra.findAll({ where: { businessId } });
+        assert.equal(links.length, 15);
+        const extraIds = new Set(extras.map((e) => e.id));
+        assert.ok(links.every((l) => extraIds.has(l.extraId)));
+      }
+    } finally {
+      await models.Business.update({ tablesEnabled: false }, { where: { id: businessId } });
+    }
+  });
 });

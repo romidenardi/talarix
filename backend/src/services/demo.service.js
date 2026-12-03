@@ -31,6 +31,7 @@ import { priceOrder, discriminatesVatFor } from './orderPricing.js';
 import { nextOrderNumber, formatOrderNumber } from './orderNumber.service.js';
 import { accountPlan, createOrderInstallments } from './customerInstallment.service.js';
 import { dayKey } from '../utils/dates.js';
+import { menuProductFields } from './menu.service.js';
 
 const { Op } = pkg;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -98,6 +99,42 @@ const SUPPLIES = [
   ['INS-002', 'Rollo de papel térmico 57 mm', 'unit', 900, 21],
   ['INS-003', 'Film stretch', 'weight', 5200, 21],
   ['INS-004', 'Detergente industrial 5 L', 'unit', 6800, 21],
+];
+
+// Módulo de mesas (solo si la demo lo tiene activo): mesas, platos y adicionales
+const DEMO_TABLES = [
+  // [nombre, sector]
+  ['1', 'Salón'],
+  ['2', 'Salón'],
+  ['3', 'Salón'],
+  ['4', 'Salón'],
+  ['5', 'Salón'],
+  ['6', 'Salón'],
+  ['V1', 'Vereda'],
+  ['V2', 'Vereda'],
+];
+
+const MENU_EXTRAS = [
+  // [código, nombre, precio]
+  ['ADI-1', 'Papas fritas', 3500],
+  ['ADI-2', 'Huevo frito', 1200],
+  ['ADI-3', 'Queso extra', 1500],
+  ['ADI-4', 'Salsa bolognesa', 2500],
+  ['ADI-5', 'Crema', 1000],
+  ['ADI-6', 'Helado de vainilla', 1800],
+];
+
+const MENU_DISHES = [
+  // [código, nombre, categoría, precio, adicionales]
+  ['MIN-1', 'Milanesa napolitana', 'Minutas', 14500, ['ADI-1', 'ADI-2']],
+  ['MIN-2', 'Hamburguesa completa', 'Minutas', 12800, ['ADI-1', 'ADI-2', 'ADI-3']],
+  ['MIN-3', 'Tostado de jamón y queso', 'Minutas', 7500, ['ADI-1', 'ADI-3']],
+  ['PAS-1', 'Ñoquis de papa', 'Pastas', 11000, ['ADI-3', 'ADI-4']],
+  ['PAS-2', 'Sorrentinos de jamón y queso', 'Pastas', 12500, ['ADI-3', 'ADI-4']],
+  ['POS-1', 'Flan casero con dulce de leche', 'Postres', 5500, ['ADI-5', 'ADI-6']],
+  ['POS-2', 'Panqueques con dulce de leche', 'Postres', 6000, ['ADI-5', 'ADI-6']],
+  ['CAF-1', 'Café con leche y medialunas', 'Cafetería', 4800, []],
+  ['CAF-2', 'Licuado de banana', 'Cafetería', 4500, []],
 ];
 
 // Los datos de ejemplo usan el mismo cálculo, la misma numeración y el mismo movimiento de stock
@@ -252,7 +289,48 @@ const seedPurchase = async ({
   }
 };
 
-const seedDemoData = async (businessId, t) => {
+const seedDemoMenu = async (businessId, t) => {
+  for (const [index, [name, area]] of DEMO_TABLES.entries()) {
+    await DiningTable.create({ businessId, name, area, sortOrder: index + 1 }, { transaction: t });
+  }
+
+  const categories = {};
+  for (const name of [...new Set(MENU_DISHES.map((dish) => dish[2]))]) {
+    categories[name] = await Category.create({ businessId, name }, { transaction: t });
+  }
+
+  const extras = {};
+  for (const [code, name, price] of MENU_EXTRAS) {
+    extras[code] = await Product.create(
+      { ...menuProductFields('extra'), businessId, internalCode: code, name, price },
+      { transaction: t },
+    );
+  }
+
+  for (const [code, name, category, price, extraCodes] of MENU_DISHES) {
+    const dish = await Product.create(
+      {
+        ...menuProductFields('dish'),
+        businessId,
+        internalCode: code,
+        name,
+        price,
+        categoryId: categories[category].id,
+      },
+      { transaction: t },
+    );
+    if (extraCodes.length) {
+      await MenuItemExtra.bulkCreate(
+        extraCodes.map((extraCode) => ({ businessId, dishId: dish.id, extraId: extras[extraCode].id })),
+        { transaction: t },
+      );
+    }
+  }
+};
+
+const seedDemoData = async (businessId, t, { tablesEnabled = false } = {}) => {
+  if (tablesEnabled) await seedDemoMenu(businessId, t);
+
   // Categorías
   const categories = {};
   for (const name of ['Almacén', 'Bebidas', 'Limpieza', 'Golosinas']) {
@@ -711,7 +789,7 @@ export const resetDemoBusiness = async (businessId) => {
   const t = await sequelize.transaction();
   try {
     await wipeBusinessData(businessId, t);
-    await seedDemoData(businessId, t);
+    await seedDemoData(businessId, t, { tablesEnabled: business.tablesEnabled });
     await t.commit();
   } catch (error) {
     await t.rollback();
