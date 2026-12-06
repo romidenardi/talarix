@@ -135,11 +135,22 @@ describe('Reporte de comisiones', () => {
       [3, 18000, 550],
     );
     assert.equal(byName[A.users.operador.name].currentRate, 5);
-    assert.deepEqual([byName['Mozo Pedro'].count, byName['Mozo Pedro'].commission], [1, 800]);
+    // Las mesas no están en Reportes: el mozo aparece en Mesas → Reportes → Por mozo
+    assert.equal(byName['Mozo Pedro'], undefined);
     assert.equal(byName[A.users.admin.name], undefined);
-    assert.equal(res.body.totals.commission, 1350);
-    assert.equal(res.body.orders.length, 4);
-    assert.ok(res.body.orders.find((o) => o.seller === 'Mozo Pedro').table);
+    assert.equal(res.body.totals.commission, 550);
+    assert.equal(res.body.orders.length, 3);
+    assert.ok(res.body.orders.every((o) => !o.table));
+
+    const tables = await api('GET', '/api/reports/commissions?scope=tables', { token: admin() });
+    assert.deepEqual(
+      tables.body.sellers.map((s) => [s.name, s.count, s.commission]),
+      [['Mozo Pedro', 1, 800]],
+    );
+    const waiters = await api('GET', '/api/reports/waiters', { token: admin() });
+    assert.deepEqual(waiters.body.waiters, [
+      { waiter: 'Mozo Pedro', tables: 1, sales: 8000, tips: 500, commission: 800 },
+    ]);
   });
 
   it('solo lo ven administrador y editor', async () => {

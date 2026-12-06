@@ -19,7 +19,6 @@ import {
   cancelTableTab,
   closeTableTab,
   moveTableTab,
-  getTips,
   getMenu,
   createMenuDish,
   updateMenuDish,
@@ -57,8 +56,6 @@ router.delete('/:id', requireRole(...MANAGER_ROLES), deleteTable);
 router.get('/kitchen', getKitchen);
 router.get('/tickets/:ticketId', getKitchenTicket);
 router.post('/tickets/:ticketId/ready', setTicketReady);
-
-router.get('/tips', requireRole(...MANAGER_ROLES), getTips);
 
 router.post('/:id/open', openTableTab);
 router.get('/tabs/:tabId', getTableTab);

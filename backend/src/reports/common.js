@@ -12,14 +12,20 @@ export const LOW_STOCK_THRESHOLD = 5;
 // Las fechas se guardan en UTC; se pasan así para comparar
 const toSql = (date) => date.toISOString().slice(0, 23).replace('T', ' ');
 
-export const select = (sql, { businessId, start, end, ...rest }) =>
+// scope: qué ventas entran (ver ORDERS_IN_RANGE). Sin indicar, todas.
+export const select = (sql, { businessId, start, end, scope = 'all', ...rest }) =>
   sequelize.query(sql, {
-    replacements: { businessId, start: toSql(start), end: toSql(end), ...rest },
+    replacements: { businessId, start: toSql(start), end: toSql(end), scope, ...rest },
     type: QueryTypes.SELECT,
   });
 
-// Remitos activos del comercio en el rango: los anulados nunca cuentan
-export const ORDERS_IN_RANGE = `o.business_id = :businessId AND o.status = 'active' AND o.date >= :start AND o.date < :end`;
+// Los reportes van separados por dónde se hizo la venta:
+//   'products' = remitos (Reportes)   'tables' = mesas cobradas (Mesas → Reportes)   'all' = todo
+export const readScope = (query) => (query?.scope === 'tables' ? 'tables' : 'products');
+
+// Remitos activos del comercio en el rango y del canal elegido: los anulados nunca cuentan
+export const ORDERS_IN_RANGE = `o.business_id = :businessId AND o.status = 'active' AND o.date >= :start AND o.date < :end
+  AND (:scope = 'all' OR (:scope = 'tables') = (o.table_tab_id IS NOT NULL))`;
 
 // Día argentino del remito (UTC-3 fijo, igual que utils/dates.js)
 export const ORDER_DAY = `DATE_FORMAT(DATE_SUB(o.date, INTERVAL 3 HOUR), '%Y-%m-%d')`;
@@ -39,7 +45,7 @@ export const ordersWithGross = (extraWhere = '') => `
 export const lineAmount = (amount) => `CASE WHEN t.gross > 0 THEN ${amount} * t.total / t.gross ELSE ${amount} END`;
 
 // Unidades e importe vendido por producto
-export const productTotals = ({ businessId, start, end, limit }) =>
+export const productTotals = ({ businessId, start, end, limit, scope }) =>
   select(
     `SELECT i.product_id AS productId, SUM(i.quantity) AS units,
        SUM(${lineAmount('i.quantity * i.unit_price')}) AS amount
@@ -48,7 +54,7 @@ export const productTotals = ({ businessId, start, end, limit }) =>
      GROUP BY i.product_id
      ORDER BY amount DESC
      ${limit ? `LIMIT ${Number(limit)}` : ''}`,
-    { businessId, start, end },
+    { businessId, start, end, scope },
   ).then((rows) => rows.map((r) => ({ productId: r.productId, units: Number(r.units), amount: Number(r.amount) })));
 
 export const customerName = (customer) => {
@@ -62,7 +68,7 @@ export const loadProductsMap = async (businessId, ids) => {
   if (!ids.length) return new Map();
   const products = await Product.findAll({
     where: { businessId, id: { [Op.in]: ids } },
-    attributes: ['id', 'name', 'internalCode', 'categoryId', 'vatRate', 'otherTaxes'],
+    attributes: ['id', 'name', 'internalCode', 'categoryId', 'vatRate', 'otherTaxes', 'menuKind'],
   });
   return byId(products);
 };

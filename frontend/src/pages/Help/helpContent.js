@@ -563,8 +563,14 @@ export const HELP_SECTIONS = [
       {
         id: 'donde-veo-las-propinas',
         q: '¿Dónde veo las propinas?',
-        a: 'En la pestaña Propinas, por mozo. Las propinas no suman al remito ni al IVA.',
-        roles: ['admin', 'editor', 'operador'],
+        a: 'En Mesas → Reportes → Por mozo, junto con las mesas cobradas, lo vendido y la comisión de cada mozo. Las propinas no suman al remito ni al IVA.',
+        roles: ['admin', 'editor'],
+      },
+      {
+        id: 'donde-veo-los-reportes-de-las-mesas',
+        q: '¿Dónde veo los reportes de las mesas?',
+        a: 'En Mesas → Reportes: ventas por período, por plato (con los adicionales), por forma de pago, por mozo, IVA ventas e impuestos internos. En Reportes están solo las ventas por remito, así cada uno se ve por separado. La única excepción es la posición de IVA, en Reportes, que suma las dos porque las compras son del comercio entero.',
+        roles: ['admin', 'editor'],
       },
       {
         id: 'me-equivoque-en-un-plato',

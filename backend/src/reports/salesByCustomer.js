@@ -1,7 +1,7 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { round2 } from '../utils/numbers.js';
 import { readRange } from '../utils/dates.js';
-import { select, ORDERS_IN_RANGE, ORDER_DAY, customerName, loadCustomersMap } from './common.js';
+import { select, ORDERS_IN_RANGE, ORDER_DAY, customerName, loadCustomersMap, readScope } from './common.js';
 
 export const salesByCustomer = asyncHandler(async (req, res) => {
   const { businessId } = req.user;
@@ -12,7 +12,7 @@ export const salesByCustomer = asyncHandler(async (req, res) => {
      FROM orders o
      WHERE ${ORDERS_IN_RANGE}
      GROUP BY o.customer_id`,
-    { businessId, start, end },
+    { businessId, start, end, scope: readScope(req.query) },
   );
   const customers = await loadCustomersMap(
     businessId,

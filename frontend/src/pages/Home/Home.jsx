@@ -10,6 +10,58 @@ const change = (current, previous) => {
   return Math.round(((current - previous) / previous) * 100);
 };
 
+const versusPrevious = (current, previous) => {
+  const delta = change(current, previous);
+  return delta === null
+    ? 'Sin ventas en el mismo tramo del mes anterior.'
+    : `${delta >= 0 ? '+' : ''}${formatRate(delta)} vs. el mismo tramo del mes anterior (${money(previous)}).`;
+};
+
+function TopList({ rows, empty }) {
+  if (!rows.length) return <p className="report-note">{empty}</p>;
+  return (
+    <ol className="home-list">
+      {rows.map((p) => (
+        <li key={p.productId}>
+          <span>{p.name}</span>
+          <span>
+            {int(p.units)} u. · {money(p.amount)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+// Mesas (si el comercio tiene el módulo): ventas del mes y platos más vendidos, aparte de los productos
+function TablesDashboard({ tables }) {
+  return (
+    <>
+      <h2 className="report-subtitle">Mesas</h2>
+      <div className="stat-cards">
+        <div className="stat-card">
+          <span>Ventas del mes en mesas</span>
+          <strong>{money(tables.month.total)}</strong>
+          <small>{versusPrevious(tables.month.total, tables.previous.total)}</small>
+        </div>
+        <div className="stat-card">
+          <span>Mesas cobradas del mes</span>
+          <strong>{int(tables.month.tables)}</strong>
+        </div>
+      </div>
+      <div className="report-columns">
+        <section>
+          <h3>Platos más vendidos del mes</h3>
+          <TopList rows={tables.topDishes} empty="Todavía no hay mesas cobradas este mes." />
+        </section>
+      </div>
+      <p>
+        <Link to="/mesas?tab=reports">Ver los reportes de mesas</Link>
+      </p>
+    </>
+  );
+}
+
 function Dashboard() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -31,19 +83,14 @@ function Dashboard() {
   if (error) return <p className="report-error">{error}</p>;
   if (!data) return <p className="report-note">Cargando…</p>;
 
-  const delta = change(data.month.total, data.previous.total);
-
   return (
     <>
+      {data.tables && <h2 className="report-subtitle">Productos</h2>}
       <div className="stat-cards">
         <div className="stat-card">
-          <span>Ventas del mes</span>
+          <span>{data.tables ? 'Ventas del mes en remitos' : 'Ventas del mes'}</span>
           <strong>{money(data.month.total)}</strong>
-          <small>
-            {delta === null
-              ? 'Sin ventas en el mismo tramo del mes anterior.'
-              : `${delta >= 0 ? '+' : ''}${formatRate(delta)} vs. el mismo tramo del mes anterior (${money(data.previous.total)}).`}
-          </small>
+          <small>{versusPrevious(data.month.total, data.previous.total)}</small>
         </div>
         <div className="stat-card">
           <span>Remitos del mes</span>
@@ -62,20 +109,7 @@ function Dashboard() {
       <div className="report-columns">
         <section>
           <h3>Más vendidos del mes</h3>
-          {data.topProducts.length === 0 ? (
-            <p className="report-note">Todavía no hay ventas este mes.</p>
-          ) : (
-            <ol className="home-list">
-              {data.topProducts.map((p) => (
-                <li key={p.productId}>
-                  <span>{p.name}</span>
-                  <span>
-                    {int(p.units)} u. · {money(p.amount)}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
+          <TopList rows={data.topProducts} empty="Todavía no hay ventas este mes." />
         </section>
         <section>
           <h3>Poco stock</h3>
@@ -97,6 +131,8 @@ function Dashboard() {
       <p>
         <Link to="/reports">Ver todos los reportes</Link>
       </p>
+
+      {data.tables && <TablesDashboard tables={data.tables} />}
     </>
   );
 }

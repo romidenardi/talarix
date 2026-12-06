@@ -9,6 +9,7 @@ import {
   vatPositionReport,
   expensesReport,
   commissionsReport,
+  waitersReport,
   dashboard,
 } from '../controllers/report.controller.js';
 
@@ -25,5 +26,10 @@ router.get('/vat-position', vatPositionReport);
 router.get('/expenses', expensesReport);
 // Comisiones por vendedor (opcionales: solo si algún usuario tiene %)
 router.get('/commissions', commissionsReport);
+// Mesas: ventas, propinas y comisión por mozo
+router.get('/waiters', waitersReport);
+
+// Todos los reportes de ventas aceptan ?scope=tables para ver solo las mesas (Mesas → Reportes);
+// sin eso muestran solo los remitos.
 
 export default router;

@@ -3,6 +3,7 @@ import { Order, User } from '../models/index.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { round2 } from '../utils/numbers.js';
 import { readRange } from '../utils/dates.js';
+import { readScope } from './common.js';
 import { formatOrderNumber } from '../services/orderNumber.service.js';
 
 const { Op } = pkg;
@@ -12,6 +13,7 @@ const { Op } = pkg;
 // foto guardada en cada remito (vendedor, % e importe), no el % actual del usuario.
 // enabled: si algún usuario tiene comisión o hubo comisiones en el período (si no, la pantalla no
 // muestra la solapa).
+// Solo los remitos: las comisiones de los mozos están en Mesas → Reportes → Por mozo (waiters.js).
 export const commissionsReport = asyncHandler(async (req, res) => {
   const { businessId } = req.user;
   const { from, to, start, end } = readRange(req.query);
@@ -23,6 +25,7 @@ export const commissionsReport = asyncHandler(async (req, res) => {
         status: 'active',
         date: { [Op.gte]: start, [Op.lt]: end },
         commissionAmount: { [Op.ne]: null },
+        tableTabId: readScope(req.query) === 'tables' ? { [Op.ne]: null } : null,
       },
       attributes: [
         'id',

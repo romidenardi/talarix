@@ -279,14 +279,47 @@ describe('Mesas', () => {
       409,
     );
 
-    const byPayment = await api('GET', '/api/reports/sales-by-payment', { token: admin });
+    const byPayment = await api('GET', '/api/reports/sales-by-payment?scope=tables', { token: admin });
     const amounts = Object.fromEntries(byPayment.body.payments.map((p) => [p.name, p.total]));
     assert.equal(amounts.Efectivo, 3600);
     assert.equal(amounts.Tarjeta, 3600);
 
-    const tips = await call('GET', '/tips', admin);
-    assert.equal(tips.status, 200, JSON.stringify(tips.body));
-    assert.deepEqual(tips.body.waiters, [{ waiter: 'Mozo Juan', tables: 1, sales: 7200, tips: 200 }]);
+    // Mesas → Reportes: por mozo (con propinas), por plato y el resto de los reportes con ?scope=tables
+    const report = (path, token = admin) => api('GET', `/api/reports/${path}`, { token });
+    const waiters = await report('waiters');
+    assert.equal(waiters.status, 200, JSON.stringify(waiters.body));
+    assert.deepEqual(waiters.body.waiters, [{ waiter: 'Mozo Juan', tables: 1, sales: 7200, tips: 200, commission: 0 }]);
+    assert.equal((await report('waiters', operador)).status, 403);
+
+    const menuSales = await report('sales-by-product?scope=tables');
+    assert.ok(menuSales.body.products.some((p) => p.kind === 'dish'));
+    assert.ok(menuSales.body.products.some((p) => p.kind === 'extra'));
+    assert.equal(Math.round(menuSales.body.products.reduce((sum, p) => sum + p.amount, 0)), 7200);
+
+    // Reportes (sin scope) muestra solo los remitos: la mesa no está
+    const menuIds = new Set([...Object.values(dishes), ...Object.values(extras)].map((p) => p.id));
+    const productSales = await report('sales-by-product');
+    assert.ok(!productSales.body.products.some((p) => menuIds.has(p.productId)), 'el menú no está en Reportes');
+    const tableSummary = await report('sales-summary?scope=tables');
+    assert.equal(tableSummary.body.totals.total, 7200);
+    assert.equal(tableSummary.body.totals.orders, 1);
+    // Un remito común y la mesa no se mezclan: cada uno en su canal
+    const productSummary = await report('sales-summary');
+    const allOrders = await models.Order.findAll({ where: { businessId: A.business.id, status: 'active' } });
+    const counterOrders = allOrders.filter((o) => !o.tableTabId);
+    assert.equal(productSummary.body.totals.orders, counterOrders.length);
+    const vatPosition = await report('vat-position');
+    // La posición no se separa (las compras son del comercio): suma los dos y dice cuánto es de cada uno
+    assert.ok(Math.abs(vatPosition.body.debit - vatPosition.body.debitProducts - vatPosition.body.debitTables) <= 0.02);
+    assert.ok(vatPosition.body.debitTables > 0);
+
+    // Inicio: productos y mesas por separado
+    const dashboard = await report('dashboard');
+    assert.equal(dashboard.body.tables.month.total, 7200);
+    assert.equal(dashboard.body.tables.month.tables, 1);
+    assert.ok(dashboard.body.tables.topDishes.length > 0);
+    assert.ok(!dashboard.body.tables.topDishes.some((d) => d.productId === extras.rosa.id), 'sin adicionales');
+    assert.ok(!dashboard.body.topProducts.some((p) => menuIds.has(p.productId)));
   });
 
   it('anular una mesa entera; las mesas usadas no se borran', async () => {

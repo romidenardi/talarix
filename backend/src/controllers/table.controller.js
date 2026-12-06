@@ -2,9 +2,6 @@ import { Business, DiningTable, TableTab } from '../models/index.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { httpError } from '../utils/httpError.js';
 import { audit } from '../utils/audit.js';
-import { readRange } from '../utils/dates.js';
-import { select } from '../reports/common.js';
-import { round2 } from '../utils/numbers.js';
 import {
   listTables,
   openTab,
@@ -210,35 +207,6 @@ export const moveTableTab = asyncHandler(async (req, res) => {
     detail: { from, to },
   });
   res.json(await getTab(req.params.tabId, req.user.businessId));
-});
-
-// ---- Propinas por mozo (?from=AAAA-MM-DD&to=AAAA-MM-DD) ----
-
-export const getTips = asyncHandler(async (req, res) => {
-  const { businessId } = req.user;
-  const { from, to, start, end } = readRange(req.query);
-  const rows = await select(
-    `SELECT COALESCE(tt.waiter_name, 'Sin mozo') AS waiter, COUNT(DISTINCT o.id) AS tables,
-       SUM(op.amount) AS sales, SUM(op.tip) AS tips
-     FROM order_payments op
-     JOIN orders o ON o.id = op.order_id
-     LEFT JOIN table_tabs tt ON tt.id = o.table_tab_id
-     WHERE o.business_id = :businessId AND o.status = 'active' AND o.date >= :start AND o.date < :end
-     GROUP BY COALESCE(tt.waiter_name, 'Sin mozo')
-     ORDER BY tips DESC`,
-    { businessId, start, end },
-  );
-  const waiters = rows.map((r) => ({
-    waiter: r.waiter,
-    tables: Number(r.tables),
-    sales: round2(Number(r.sales)),
-    tips: round2(Number(r.tips)),
-  }));
-  res.json({
-    range: { from, to },
-    waiters,
-    total: round2(waiters.reduce((sum, w) => sum + w.tips, 0)),
-  });
 });
 
 // ---- Menú: platos y adicionales (alta y cambios: administrador y editor) ----

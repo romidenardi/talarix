@@ -8,7 +8,7 @@ import { LOW_STOCK_THRESHOLD, select, ORDERS_IN_RANGE, productTotals, loadProduc
 const { Op } = pkg;
 
 export const dashboard = asyncHandler(async (req, res) => {
-  const { businessId } = req.user;
+  const { businessId, tablesEnabled } = req.user;
 
   const now = new Date();
   const today = dayKey(now);
@@ -24,23 +24,49 @@ export const dashboard = asyncHandler(async (req, res) => {
   );
 
   const nowEnd = new Date(now.getTime() + 1000);
-  const sumOrders = (start, end) =>
+  // Productos (remitos) y mesas van por separado, como en Reportes y Mesas → Reportes
+  const sumOrders = (start, end, scope) =>
     select(`SELECT COUNT(*) AS orders, SUM(o.total) AS total FROM orders o WHERE ${ORDERS_IN_RANGE}`, {
       businessId,
       start,
       end,
+      scope,
     }).then(([row]) => ({ orders: Number(row?.orders) || 0, total: Number(row?.total) || 0 }));
 
-  const [current, previous, top] = await Promise.all([
-    sumOrders(monthStart, nowEnd),
-    sumOrders(prevStart, prevEnd),
-    productTotals({ businessId, start: monthStart, end: nowEnd, limit: 5 }),
-  ]);
+  // Los 5 más vendidos del mes. En las mesas, solo platos (sin adicionales): se piden de más y se filtran.
+  const topSold = async (scope) => {
+    const top = await productTotals({ businessId, start: monthStart, end: nowEnd, scope, limit: 20 });
+    const names = await loadProductsMap(
+      businessId,
+      top.map((t) => t.productId),
+    );
+    return top
+      .filter(({ productId }) => scope !== 'tables' || names.get(productId)?.menuKind !== 'extra')
+      .slice(0, 5)
+      .map(({ productId, units, amount }) => ({
+        productId,
+        name: names.get(productId)?.name || 'Producto eliminado.',
+        units,
+        amount: round2(amount),
+      }));
+  };
 
-  const topProducts = await loadProductsMap(
-    businessId,
-    top.map((t) => t.productId),
-  );
+  const [current, previous, topProducts, tables] = await Promise.all([
+    sumOrders(monthStart, nowEnd, 'products'),
+    sumOrders(prevStart, prevEnd, 'products'),
+    topSold('products'),
+    tablesEnabled
+      ? Promise.all([
+          sumOrders(monthStart, nowEnd, 'tables'),
+          sumOrders(prevStart, prevEnd, 'tables'),
+          topSold('tables'),
+        ]).then(([month, prev, topDishes]) => ({
+          month: { total: round2(month.total), tables: month.orders },
+          previous: { total: round2(prev.total), tables: prev.orders },
+          topDishes,
+        }))
+      : null,
+  ]);
 
   // Los combos, los productos con variantes y el menú no tienen stock propio: no cuentan como stock bajo
   const stockWhere = { businessId, active: true, isCombo: false, variantAttributes: null, trackStock: true };
@@ -61,12 +87,9 @@ export const dashboard = asyncHandler(async (req, res) => {
   res.json({
     month: { from: monthKey, total: round2(current.total), orders: current.orders },
     previous: { total: round2(previous.total), orders: previous.orders },
-    topProducts: top.map(({ productId, units, amount }) => ({
-      productId,
-      name: topProducts.get(productId)?.name || 'Producto eliminado.',
-      units,
-      amount: round2(amount),
-    })),
+    topProducts,
+    // Solo si el comercio tiene el módulo de mesas
+    tables,
     stock: {
       threshold: LOW_STOCK_THRESHOLD,
       lowCount: lowStockCount,

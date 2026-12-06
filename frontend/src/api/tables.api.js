@@ -26,8 +26,6 @@ export const getKitchen = () => api.get('/tables/kitchen');
 export const getTicket = (ticketId) => api.get(`/tables/tickets/${ticketId}`);
 export const setTicketReady = (ticketId, ready = true) => api.post(`/tables/tickets/${ticketId}/ready`, { ready });
 
-export const getTips = (params) => api.get('/tables/tips', { params });
-
 // Menú: platos y adicionales. Devuelve { dishes: [...con extraIds], extras }
 export const getMenu = () => api.get('/tables/menu');
 export const createDish = (data) => api.post('/tables/menu/dishes', data);

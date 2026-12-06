@@ -2,7 +2,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 import { round2 } from '../utils/numbers.js';
 import { splitPrice, splitLineParts } from '../utils/taxes.js';
 import { readRange } from '../utils/dates.js';
-import { select, ORDERS_IN_RANGE, ordersWithGross, lineAmount } from './common.js';
+import { select, ORDERS_IN_RANGE, ordersWithGross, lineAmount, readScope } from './common.js';
 
 // Combo: renglón con la lista de sus productos guardada al vender
 const IS_COMBO = `COALESCE(JSON_TYPE(i.components) = 'ARRAY' AND JSON_LENGTH(i.components) > 0, 0)`;
@@ -23,8 +23,9 @@ const parseComponents = (value) => {
 // descuentos de cada remito repartidos. onlyDiscriminated: solo los remitos a Responsables
 // Inscriptos (reporte de IVA ventas); sin eso, todas las ventas (débito fiscal de la posición de IVA,
 // que incluye el IVA contenido en los remitos a consumidores finales y monotributistas).
-export const salesVatByRate = async ({ businessId, start, end, onlyDiscriminated }) => {
-  const params = { businessId, start, end };
+// scope: 'products', 'tables' o 'all' (common.js).
+export const salesVatByRate = async ({ businessId, start, end, onlyDiscriminated, scope = 'all' }) => {
+  const params = { businessId, start, end, scope };
   const filter = onlyDiscriminated ? 'AND o.discriminates_vat = 1' : '';
   const [rateRows, comboRows] = await Promise.all([
     // Renglones comunes, sumados por alícuota. El IVA es el guardado al vender; los remitos
@@ -107,6 +108,7 @@ export const salesVatByRate = async ({ businessId, start, end, onlyDiscriminated
 export const vatReport = asyncHandler(async (req, res) => {
   const { businessId } = req.user;
   const { from, to, start, end } = readRange(req.query);
+  const scope = readScope(req.query);
 
   const [totalsRows, { byRate, byInternalRate }] = await Promise.all([
     // Totales de los remitos con y sin IVA discriminado
@@ -117,9 +119,9 @@ export const vatReport = asyncHandler(async (req, res) => {
        FROM orders o
        WHERE ${ORDERS_IN_RANGE}
        GROUP BY o.discriminates_vat`,
-      { businessId, start, end },
+      { businessId, start, end, scope },
     ),
-    salesVatByRate({ businessId, start, end, onlyDiscriminated: true }),
+    salesVatByRate({ businessId, start, end, onlyDiscriminated: true, scope }),
   ]);
 
   const discriminated = { orders: 0, net: 0, vat: 0, internal: 0, total: 0 };

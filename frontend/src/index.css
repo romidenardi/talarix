@@ -2099,6 +2099,14 @@ td .form-message {
   cursor: default;
 }
 
+/* La solapa y el período elegidos (también en Mesas → Reportes): texto blanco sobre el azul */
+.tables-page .report-tabs button[type='button'].active,
+.tables-page .report-presets button[type='button'].active {
+  color: var(--color-on-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
 .tab-panel {
   margin-top: 20px;
   padding: 16px;

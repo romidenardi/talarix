@@ -1,11 +1,12 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { round2 } from '../utils/numbers.js';
 import { startOfDay, addDays, periodKey, readRange } from '../utils/dates.js';
-import { select, ordersWithGross } from './common.js';
+import { select, ordersWithGross, readScope } from './common.js';
 
 export const salesSummary = asyncHandler(async (req, res) => {
   const { businessId } = req.user;
   const { from, to, start, end } = readRange(req.query);
+  const scope = readScope(req.query);
   const groupBy = ['day', 'week', 'month'].includes(req.query.groupBy) ? req.query.groupBy : 'day';
 
   // Un renglón por día; las semanas y los meses se arman acá con esos días
@@ -15,7 +16,7 @@ export const salesSummary = asyncHandler(async (req, res) => {
        SUM(CASE WHEN t.installment_plan_id IS NOT NULL THEN COALESCE(t.total_financed, 0) ELSE 0 END) AS financed
      FROM (${ordersWithGross()}) t
      GROUP BY t.day`,
-    { businessId, start, end },
+    { businessId, start, end, scope },
   );
 
   const series = new Map();

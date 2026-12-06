@@ -79,15 +79,26 @@ export const purchaseVatReport = asyncHandler(async (req, res) => {
 
 // Posición de IVA de un período: débito fiscal (IVA de todas las ventas) menos crédito fiscal
 // (IVA de las compras). Positivo: saldo a pagar; negativo: saldo a favor.
+// Los demás reportes separan los remitos de las mesas, pero la posición no se puede separar: las compras
+// son del comercio entero. Por eso el débito suma los dos y además informa cuánto es de cada uno.
 export const vatPositionReport = asyncHandler(async (req, res) => {
   const { businessId } = req.user;
   const { from, to, start, end } = readRange(req.query);
-  const [sales, purchases] = await Promise.all([
-    salesVatByRate({ businessId, start, end, onlyDiscriminated: false }),
+  const [productSales, tableSales, purchases] = await Promise.all([
+    salesVatByRate({ businessId, start, end, onlyDiscriminated: false, scope: 'products' }),
+    salesVatByRate({ businessId, start, end, onlyDiscriminated: false, scope: 'tables' }),
     purchaseVatByRate({ businessId, start, end }),
   ]);
 
-  const debitRates = sales.byRate.map((r) => ({ rate: r.rate, net: r.net, vat: r.vat }));
+  const vatOf = (sales) => round2(sales.byRate.reduce((sum, r) => sum + r.vat, 0));
+  const debitByRate = new Map();
+  for (const r of [...productSales.byRate, ...tableSales.byRate]) {
+    const row = debitByRate.get(r.rate) || { rate: r.rate, net: 0, vat: 0 };
+    row.net = round2(row.net + r.net);
+    row.vat = round2(row.vat + r.vat);
+    debitByRate.set(r.rate, row);
+  }
+  const debitRates = [...debitByRate.values()];
   const debit = round2(debitRates.reduce((sum, r) => sum + r.vat, 0));
   const credit = purchases.totals.vat;
 
@@ -111,6 +122,9 @@ export const vatPositionReport = asyncHandler(async (req, res) => {
   res.json({
     range: { from, to },
     debit,
+    // Cuánto del débito es de los remitos y cuánto de las mesas
+    debitProducts: vatOf(productSales),
+    debitTables: vatOf(tableSales),
     credit,
     balance: round2(debit - credit),
     byRate,

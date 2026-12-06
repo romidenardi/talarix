@@ -11,3 +11,5 @@ export const getExpensesReport = (params) => api.get('/reports/expenses', { para
 // Comisiones por vendedor (opcionales). enabled = false si nadie tiene comisión
 export const getCommissionsReport = (params) => api.get('/reports/commissions', { params });
 export const getVatPosition = (params) => api.get('/reports/vat-position', { params });
+// Mesas: ventas, propinas y comisión por mozo
+export const getWaitersReport = (params) => api.get('/reports/waiters', { params });
