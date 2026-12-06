@@ -88,12 +88,12 @@ function Dashboard() {
       {data.tables && <h2 className="report-subtitle">Productos</h2>}
       <div className="stat-cards">
         <div className="stat-card">
-          <span>{data.tables ? 'Ventas del mes en remitos' : 'Ventas del mes'}</span>
+          <span>{data.tables ? 'Ventas del mes de productos' : 'Ventas del mes'}</span>
           <strong>{money(data.month.total)}</strong>
           <small>{versusPrevious(data.month.total, data.previous.total)}</small>
         </div>
         <div className="stat-card">
-          <span>Remitos del mes</span>
+          <span>{data.tables ? 'Remitos de productos del mes' : 'Remitos del mes'}</span>
           <strong>{int(data.month.orders)}</strong>
           <small>Desde el {formatDay(data.month.from)}</small>
         </div>

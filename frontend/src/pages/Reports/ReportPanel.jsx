@@ -4,7 +4,7 @@ import { presetRange } from '../../utils/reportFormat';
 import { FETCHERS, GROUPS, PRESETS, VIEWS } from './ReportViews.jsx';
 
 // Pantalla de reportes: solapas, período y la vista elegida.
-// scope 'products' (Reportes, los remitos) o 'tables' (Mesas → Reportes, las mesas cobradas).
+// scope 'products' (Reportes, ventas de productos) o 'tables' (Mesas → Reportes, ventas de las mesas).
 export default function ReportPanel({ tabs, scope = 'products' }) {
   const initial = presetRange('thisMonth');
   const [tab, setTab] = useState('summary');
@@ -132,8 +132,8 @@ export default function ReportPanel({ tabs, scope = 'products' }) {
       {data && !loading && !error && !['purchaseVat', 'vatPosition', 'expenses', 'commissions'].includes(tab) && (
         <p className="report-note">
           {scope === 'tables'
-            ? 'Solo las mesas cobradas: las ventas por remito están en Reportes. Las mesas anuladas no se incluyen.'
-            : 'Solo los remitos: las ventas de las mesas están en Mesas → Reportes. Los remitos anulados no se incluyen.'}
+            ? 'Solo las ventas de las mesas: las de productos están en Reportes. Las mesas anuladas no se incluyen.'
+            : 'Solo las ventas de productos: las de las mesas están en Mesas → Reportes. Los remitos anulados no se incluyen.'}
         </p>
       )}
     </div>

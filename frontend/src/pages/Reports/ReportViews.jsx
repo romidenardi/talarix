@@ -13,7 +13,7 @@ import {
 import { formatRate } from '../../utils/taxes.js';
 import { money, int, periodLabel, formatDay, downloadCsv } from '../../utils/reportFormat';
 
-// Las vistas de los reportes. Las usan Reportes (ventas de los remitos) y Mesas → Reportes (ventas de las
+// Las vistas de los reportes. Las usan Reportes (ventas de productos) y Mesas → Reportes (ventas de las
 // mesas, con scope 'tables'): ReportPanel.jsx arma la pantalla.
 
 // Cómo se llama cada venta según el canal
@@ -647,7 +647,7 @@ function VatPositionView({ data, range }) {
           <strong>{money(data.debit)}</strong>
           {data.debitTables > 0 && (
             <small>
-              Remitos: {money(data.debitProducts)} · Mesas: {money(data.debitTables)}
+              Productos: {money(data.debitProducts)} · Mesas: {money(data.debitTables)}
             </small>
           )}
         </div>

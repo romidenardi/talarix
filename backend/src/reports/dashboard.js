@@ -24,7 +24,7 @@ export const dashboard = asyncHandler(async (req, res) => {
   );
 
   const nowEnd = new Date(now.getTime() + 1000);
-  // Productos (remitos) y mesas van por separado, como en Reportes y Mesas → Reportes
+  // Productos y mesas van por separado, como en Reportes y Mesas → Reportes
   const sumOrders = (start, end, scope) =>
     select(`SELECT COUNT(*) AS orders, SUM(o.total) AS total FROM orders o WHERE ${ORDERS_IN_RANGE}`, {
       businessId,

@@ -569,7 +569,7 @@ export const HELP_SECTIONS = [
       {
         id: 'donde-veo-los-reportes-de-las-mesas',
         q: '¿Dónde veo los reportes de las mesas?',
-        a: 'En Mesas → Reportes: ventas por período, por plato (con los adicionales), por forma de pago, por mozo, IVA ventas e impuestos internos. En Reportes están solo las ventas por remito, así cada uno se ve por separado. La única excepción es la posición de IVA, en Reportes, que suma las dos porque las compras son del comercio entero.',
+        a: 'En Mesas → Reportes: ventas por período, por plato (con los adicionales), por forma de pago, por mozo, IVA ventas e impuestos internos. En Reportes están solo las ventas de productos, así cada una se ve por separado. La única excepción es la posición de IVA, en Reportes, que suma las dos porque las compras son del comercio entero.',
         roles: ['admin', 'editor'],
       },
       {

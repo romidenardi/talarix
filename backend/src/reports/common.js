@@ -20,7 +20,7 @@ export const select = (sql, { businessId, start, end, scope = 'all', ...rest }) 
   });
 
 // Los reportes van separados por dónde se hizo la venta:
-//   'products' = remitos (Reportes)   'tables' = mesas cobradas (Mesas → Reportes)   'all' = todo
+//   'products' = ventas de productos (Reportes)   'tables' = ventas de las mesas (Mesas → Reportes)   'all' = todo
 export const readScope = (query) => (query?.scope === 'tables' ? 'tables' : 'products');
 
 // Remitos activos del comercio en el rango y del canal elegido: los anulados nunca cuentan

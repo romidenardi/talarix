@@ -79,7 +79,7 @@ export const purchaseVatReport = asyncHandler(async (req, res) => {
 
 // Posición de IVA de un período: débito fiscal (IVA de todas las ventas) menos crédito fiscal
 // (IVA de las compras). Positivo: saldo a pagar; negativo: saldo a favor.
-// Los demás reportes separan los remitos de las mesas, pero la posición no se puede separar: las compras
+// Los demás reportes separan las ventas de productos de las de las mesas, pero la posición no se puede separar: las compras
 // son del comercio entero. Por eso el débito suma los dos y además informa cuánto es de cada uno.
 export const vatPositionReport = asyncHandler(async (req, res) => {
   const { businessId } = req.user;
@@ -122,7 +122,7 @@ export const vatPositionReport = asyncHandler(async (req, res) => {
   res.json({
     range: { from, to },
     debit,
-    // Cuánto del débito es de los remitos y cuánto de las mesas
+    // Cuánto del débito es de ventas de productos y cuánto de las mesas
     debitProducts: vatOf(productSales),
     debitTables: vatOf(tableSales),
     credit,
